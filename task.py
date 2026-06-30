@@ -44,3 +44,28 @@ def save_tasks(tasks: list) -> None:
 
 def next_id(tasks: list) -> int:
     return max((t["id"] for t in tasks), default=0) + 1
+
+
+def cmd_add(title: str) -> int:
+    tasks = load_tasks()
+    task = {
+        "id": next_id(tasks),
+        "title": title,
+        "done": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    tasks.append(task)
+    save_tasks(tasks)
+    print(f"追加しました: {task['id']}  {title}")
+    return 0
+
+
+def cmd_list() -> int:
+    tasks = load_tasks()
+    if not tasks:
+        print("タスクはありません")
+        return 0
+    for t in tasks:
+        mark = "[x]" if t.get("done") else "[ ]"
+        print(f"{t['id']}  {mark}  {t['title']}")
+    return 0
