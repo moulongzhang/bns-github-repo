@@ -69,3 +69,68 @@ def cmd_list() -> int:
         mark = "[x]" if t.get("done") else "[ ]"
         print(f"{t['id']}  {mark}  {t['title']}")
     return 0
+
+
+def cmd_done(task_id: int) -> int:
+    tasks = load_tasks()
+    for t in tasks:
+        if t["id"] == task_id:
+            t["done"] = True
+            save_tasks(tasks)
+            print(f"完了にしました: {task_id}  {t['title']}")
+            return 0
+    print(f"エラー: id={task_id} のタスクが見つかりません", file=sys.stderr)
+    return 1
+
+
+def cmd_delete(task_id: int) -> int:
+    tasks = load_tasks()
+    for i, t in enumerate(tasks):
+        if t["id"] == task_id:
+            removed = tasks.pop(i)
+            save_tasks(tasks)
+            print(f"削除しました: {task_id}  {removed['title']}")
+            return 0
+    print(f"エラー: id={task_id} のタスクが見つかりません", file=sys.stderr)
+    return 1
+
+
+def build_parser():
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="task.py", description="シンプルな CLI タスク管理ツール"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_add = sub.add_parser("add", help="タスクを追加する")
+    p_add.add_argument("title", help="タスクのタイトル")
+
+    sub.add_parser("list", help="タスク一覧を表示する")
+
+    p_done = sub.add_parser("done", help="タスクを完了にする")
+    p_done.add_argument("id", type=int, help="完了にするタスクの id")
+
+    p_del = sub.add_parser("delete", help="タスクを削除する")
+    p_del.add_argument("id", type=int, help="削除するタスクの id")
+
+    return parser
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "add":
+        return cmd_add(args.title)
+    if args.command == "list":
+        return cmd_list()
+    if args.command == "done":
+        return cmd_done(args.id)
+    if args.command == "delete":
+        return cmd_delete(args.id)
+    parser.error("不正なコマンドです")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
